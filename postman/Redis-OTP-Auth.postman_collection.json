@@ -1,0 +1,186 @@
+{
+  "info": {
+    "name": "Redis OTP Auth",
+    "_postman_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+    "description": "Postman collection for Redis OTP Authentication System",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8084"
+    },
+    {
+      "key": "authToken",
+      "value": ""
+    },
+    {
+      "key": "testEmail",
+      "value": "john.doe@example.com"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/health",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "auth", "health"]
+        }
+      }
+    },
+    {
+      "name": "Register - Request OTP",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 201', function () {",
+              "    pm.response.to.have.status(201);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"John Doe\",\n  \"email\": \"{{testEmail}}\",\n  \"phone\": \"9876543210\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/register/request-otp",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "auth", "register", "request-otp"]
+        }
+      }
+    },
+    {
+      "name": "Register - Verify OTP",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "    var jsonData = pm.response.json();",
+              "    pm.collectionVariables.set('authToken', jsonData.token);",
+              "}",
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{testEmail}}\",\n  \"otp\": \"123456\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/register/verify-otp",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "auth", "register", "verify-otp"]
+        },
+        "description": "Replace otp value with the OTP from application logs (DEBUG level)."
+      }
+    },
+    {
+      "name": "Login - Request OTP",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{testEmail}}\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/login/request-otp",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "auth", "login", "request-otp"]
+        }
+      }
+    },
+    {
+      "name": "Login - Verify OTP",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "    var jsonData = pm.response.json();",
+              "    pm.collectionVariables.set('authToken', jsonData.token);",
+              "}",
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{testEmail}}\",\n  \"otp\": \"123456\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/login/verify-otp",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "auth", "login", "verify-otp"]
+        },
+        "description": "Replace otp value with the OTP from application logs (DEBUG level)."
+      }
+    },
+    {
+      "name": "Validate Session",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{authToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/session/validate",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "auth", "session", "validate"]
+        }
+      }
+    }
+  ]
+}
